@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "esnext",                // Latest JS features
+    "module": "esnext",                // Modern module system
+    "moduleResolution": "node",        // Resolve imports like Node.js
+    "jsx": "react-jsx",                // Proper JSX support for React 17+
+    "checkJs": false,                  // 🚫 Disable TypeScript type checking
+    "allowJs": true,                   // ✅ Allow JS + JSX files
+    "baseUrl": "./src",                // Set "src" as base import path
+    "paths": {
+      "@/*": ["*"]                     // So you can do "@/components/FlashMessage"
+    }
+  },
+  "exclude": ["node_modules", "dist"]  // Ignore build + dependencies
+}
