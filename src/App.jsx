@@ -4,11 +4,20 @@ import { Routes, Route, Navigate } from "react-router-dom";
 
 // Components
 import Navbar from "@/components/Navbar";
-import Hero from "@/components/Hero";
-import CourseCard from "@/components/CourseCard";
-import Testimonials from "@/components/Testimonials";
 import Footer from "@/components/Footer";
 import FlashMessage from "@/components/FlashMessage";
+
+// Pages
+import Home from "@/pages/Home";
+import Courses from "@/pages/Courses";
+import Forum from "@/pages/Forum";
+import Login from "@/pages/Login";
+import Register from "@/pages/Register";
+
+// Dashboards
+import AdminDashboard from "@/pages/Dashboard/AdminDashboard";
+import InstructorDashboard from "@/pages/Dashboard/InstructorDashboard";
+import StudentDashboard from "@/pages/Dashboard/StudentDashboard";
 
 // Hooks
 import { useAuth } from "@/hooks/useAuth";
@@ -27,12 +36,29 @@ export default function App() {
   // Close flash message
   const handleCloseFlash = () => setFlash({ ...flash, message: "" });
 
+  /**
+   * ProtectedRoute component
+   * Wraps children components that require authentication
+   */
+  const ProtectedRoute = ({ children }) =>
+    isAuthenticated ? children : <Navigate to="/login" />;
+
+  /**
+   * RoleProtectedRoute
+   * Wraps routes that require a specific role
+   */
+  const RoleProtectedRoute = ({ children, allowedRoles }) => {
+    if (!isAuthenticated) return <Navigate to="/login" />;
+    if (!allowedRoles.includes(user?.role)) return <Navigate to="/" />;
+    return children;
+  };
+
   return (
     <>
       {/* Navbar */}
       <Navbar />
 
-      {/* Flash Message */}
+      {/* Global Flash Message */}
       {flash.message && (
         <FlashMessage
           message={flash.message}
@@ -41,117 +67,66 @@ export default function App() {
         />
       )}
 
-      {/* Main Content */}
+      {/* Main content Routes */}
       <main id="main-content" className="container">
         <Routes>
-          {/* Home Page */}
+          {/* Public Routes */}
+          <Route path="/" element={<Home />} />
           <Route
-            path="/"
-            element={
-              <>
-                <Hero
-                  title="Welcome to EduLearn 🚀"
-                  subtitle="Your one-stop platform for learning, courses, and community growth."
-                  buttonText="Get Started"
-                />
-
-                {/* Courses Section */}
-                <section className="grid grid-3">
-                  <CourseCard
-                    title="Interactive Courses"
-                    description="Learn at your own pace with curated courses."
-                  />
-                  <CourseCard
-                    title="Community Forums"
-                    description="Engage with fellow learners and instructors."
-                  />
-                  <CourseCard
-                    title="Track Progress"
-                    description="Monitor your achievements and growth."
-                  />
-                </section>
-
-                {/* Testimonials */}
-                <Testimonials
-                  title="What our learners say"
-                  testimonials={[
-                    { text: "This platform changed my life!", author: "Jane D." },
-                    { text: "Highly interactive courses!", author: "John S." },
-                  ]}
-                />
-              </>
-            }
+            path="/login"
+            element={!isAuthenticated ? <Login /> : <Navigate to="/" />}
+          />
+          <Route
+            path="/register"
+            element={!isAuthenticated ? <Register /> : <Navigate to="/" />}
           />
 
-          {/* Courses Page - Protected */}
+          {/* Protected Routes */}
           <Route
             path="/courses"
             element={
-              isAuthenticated ? (
-                <section className="grid grid-3">
-                  <CourseCard
-                    title="React Basics"
-                    description="Start your journey with ReactJS."
-                  />
-                  <CourseCard
-                    title="Advanced JavaScript"
-                    description="Deep dive into modern JS."
-                  />
-                  <CourseCard
-                    title="AI & Machine Learning"
-                    description="Learn AI concepts and applications."
-                  />
-                </section>
-              ) : (
-                <Navigate to="/login" />
-              )
+              <ProtectedRoute>
+                <Courses />
+              </ProtectedRoute>
             }
           />
-
-          {/* Forum Page - Protected */}
           <Route
             path="/forum"
             element={
-              isAuthenticated ? (
-                <section className="grid grid-1">
-                  <h1>💬 Forum</h1>
-                  <p>Engage with other learners and share knowledge.</p>
-                </section>
-              ) : (
-                <Navigate to="/login" />
-              )
+              <ProtectedRoute>
+                <Forum />
+              </ProtectedRoute>
             }
           />
 
-          {/* Login Page */}
+         {/* Role-Based Dashboards */}
           <Route
-            path="/login"
+            path="/dashboard/admin"
             element={
-              !isAuthenticated ? (
-                <section className="grid grid-1">
-                  <h1>🔐 Login</h1>
-                  <p>Access your account and continue learning.</p>
-                </section>
-              ) : (
-                <Navigate to="/" />
-              )
+              <RoleProtectedRoute allowedRoles={["admin"]}>
+                <AdminDashboard />
+              </RoleProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/instructor"
+            element={
+              <RoleProtectedRoute allowedRoles={["instructor"]}>
+                <InstructorDashboard />
+              </RoleProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/student"
+            element={
+              <RoleProtectedRoute allowedRoles={["student"]}>
+                <StudentDashboard />
+              </RoleProtectedRoute>
             }
           />
 
-          {/* Register Page */}
-          <Route
-            path="/register"
-            element={
-              !isAuthenticated ? (
-                <section className="grid grid-1">
-                  <h1>📝 Register</h1>
-                  <p>Create an account to start your learning journey.</p>
-                </section>
-              ) : (
-                <Navigate to="/" />
-              )
-            }
-          />
+          {/* Fallback for unknown routes */}
+          <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </main>
 
