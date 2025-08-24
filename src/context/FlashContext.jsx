@@ -1,33 +1,55 @@
 // src/context/FlashContext.jsx
-import { createContext, useContext, useState, useCallback } from "react";
-import FlashMessage from "@components/FlashMessage";
+import React, { createContext, useContext, useState, useCallback } from "react";
+import FlashMessage from "@/components/FlashMessage"; // Ensure alias or relative path
 
-// 1. Create context
+// ===========================
+// Flash Context
+// ===========================
 const FlashContext = createContext();
 
-// 2. Hook for using flash in components
-export const useFlash = () => useContext(FlashContext);
+/**
+ * useFlash
+ * Custom hook to consume FlashContext easily in any component.
+ * Throws an error if used outside FlashProvider.
+ */
+export const useFlash = () => {
+  const context = useContext(FlashContext);
+  if (!context) {
+    throw new Error("useFlash must be used within a FlashProvider");
+  }
+  return context;
+};
 
-// 3. Provider to wrap app
-export function FlashProvider({ children }) {
-  const [flash, setFlash] = useState({ message: "", type: "" });
+// ===========================
+// FlashProvider
+// Wrap your App with this to provide flash message functionality globally
+// ===========================
+export const FlashProvider = ({ children }) => {
+  const [flash, setFlash] = useState({ message: "", type: "info" });
 
-  // Show flash with message + type
+  /**
+   * showFlash
+   * Sets a new flash message
+   * @param {string} message - Message text
+   * @param {string} type - "info" | "success" | "error" | "warning"
+   */
   const showFlash = useCallback((message, type = "info") => {
     setFlash({ message, type });
   }, []);
 
-  // Hide flash
+  /**
+   * hideFlash
+   * Clears current flash message
+   */
   const hideFlash = useCallback(() => {
-    setFlash({ message: "", type: "" });
+    setFlash({ message: "", type: "info" });
   }, []);
 
   return (
     <FlashContext.Provider value={{ showFlash, hideFlash }}>
-      {/* Render children (the app itself) */}
       {children}
 
-      {/* Global FlashMessage (always present) */}
+      {/* Global flash message component always rendered */}
       <FlashMessage
         message={flash.message}
         type={flash.type}
@@ -35,4 +57,4 @@ export function FlashProvider({ children }) {
       />
     </FlashContext.Provider>
   );
-}
+};
